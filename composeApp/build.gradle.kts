@@ -327,16 +327,19 @@ afterEvaluate {
             return
         }
 
+        val arch = System.getProperty("os.arch")
+        val appImageArch = if (arch == "aarch64" || arch == "arm64") "aarch64" else "x86_64"
+
         val appimagetool =
             layout.buildDirectory
                 .dir("tmp")
                 .get()
                 .asFile
-                .resolve("appimagetool-x86_64.AppImage")
+                .resolve("appimagetool-$appImageArch.AppImage")
 
         if (!appimagetool.exists()) {
             downloadFile(
-                "https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage",
+                "https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-$appImageArch.AppImage",
                 appimagetool,
             )
         }
@@ -385,9 +388,9 @@ afterEvaluate {
             ProcessBuilder(
                 appimagetool.canonicalPath,
                 "$appName.AppDir",
-                "$appName-x86_64.AppImage",
+                "$appName-$appImageArch.AppImage",
             ).directory(appDir.parentFile)
-                .apply { environment()["ARCH"] = "x86_64" } // TODO: 支持arm64
+                .apply { environment()["ARCH"] = appImageArch }
                 .inheritIO()
                 .start()
 
