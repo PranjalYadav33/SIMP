@@ -1,0 +1,21 @@
+diff --git a/sharedutils/src/main/java/com/liskovsoft/sharedutils/helpers/Helpers.java b/sharedutils/src/main/java/com/liskovsoft/sharedutils/helpers/Helpers.java
+index 4cee257..1825468 100644
+--- a/sharedutils/src/main/java/com/liskovsoft/sharedutils/helpers/Helpers.java
++++ b/sharedutils/src/main/java/com/liskovsoft/sharedutils/helpers/Helpers.java
+@@ -773,7 +773,16 @@ public final class Helpers {
+     }
+
+     public static BufferedReader exec(String... params) throws IOException {
+-        Process process = Runtime.getRuntime().exec(params);
++        if (params == null || params.length == 0) {
++            throw new IllegalArgumentException("Command parameters cannot be empty");
++        }
++
++        // Security check: only allow 'logcat' to be executed to prevent arbitrary command execution
++        if (!"logcat".equals(params[0])) {
++            throw new SecurityException("Execution of command '" + params[0] + "' is not permitted");
++        }
++
++        Process process = new ProcessBuilder(params).start();
+         return new BufferedReader(new InputStreamReader(process.getInputStream()));
+     }
